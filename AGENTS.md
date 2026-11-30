@@ -1,7 +1,7 @@
 # AppDetective Agent Guidelines
 
 ## Project Layout
-- `AppDetective/project.yml`: XcodeGen spec. The `.xcodeproj` is generated and git-ignored; edit `project.yml`, never the project file.
+- `AppDetective/AppDetective.xcodeproj/project.xcproj` defines the targets, dependencies, build phases, and release settings. Source folders use synchronized target membership.
 - `AppDetective/Packages/DetectiveCore`: detection logic (`DetectService`, `Trait`, `BundleMetrics`), shared by the app and the CLI.
 - `AppDetective/AppDetective`: SwiftUI app. `AppAnalyzer` runs detection plus icon/size loading per app, and `DiskCacheService` keeps the results in `~/Library/Caches`, reused while the app's Info.plist date and `DetectService.version` are unchanged.
 - `AppDetective/CLI`: the `appdetective` command-line tool, embedded in the app bundle. Its module is `AppDetectiveCLI` so it doesn't collide with the app's `AppDetective` module on case-insensitive disks.
@@ -16,7 +16,7 @@
 - `AppDetective/AppDetective/app.icon` is an Icon Composer bundle; its SVG layers are written by `scripts/generate-icon.py`, so change the geometry there and rerun it rather than editing the SVGs.
 
 ## Release Packaging
-- Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `AppDetective/project.yml`, write `releases/<version>.md`, then run `just release <version>`; CONTRIBUTING.md lists the steps around it.
+- Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `AppDetective/AppDetective.xcodeproj/project.xcproj`, write `releases/<version>.md`, then run `just release <version>`; CONTRIBUTING.md lists the steps around it.
 - Package release apps with `scripts/package-release-zip.sh`, which uses `ditto --norsrc` so AppleDouble metadata is not written into signed app bundles.
 - Verify final notarized archives with `scripts/verify-release-archive.sh <zip> notarized`; it extracts the archive and runs `codesign`, `stapler validate`, and `spctl -av` on the extracted app.
 
@@ -28,12 +28,11 @@
 - **Pushing**: Never push bookmarks or changes to the remote repository without explicit user request.
 
 ## Build Commands
-Use the `justfile` recipes; they regenerate the Xcode project first.
+Use the `justfile` recipes to build and test the checked-in Xcode project.
 - **Build**: `just build`
 - **Test** (unit + UI): `just test`
 - **Run the app**: `just run`
 - **Run the CLI on one app**: `just detect /Applications/Safari.app`
-- **Regenerate the project only**: `just generate`
 - Don't run `swift build` inside `Packages/DetectiveCore`; it leaves `.build/` and `Package.resolved` in the working copy, which jj snapshots.
 
 ## Detection Changes

@@ -1,0 +1,23 @@
+{
+  "originHash" : "de6b7907ed791317eb598927d0744937794216bc3c4df7f1a95f4dd0dd7f96d9",
+  "pins" : [
+    {
+      "identity" : "lsappcategory",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hewigovens/LSAppCategory.git",
+      "state" : {
+        "revision" : "fe8edb78aaa41206e1a98b9bfbd0b0f26ed625c9"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
+      }
+    }
+  ],
+  "version" : 3
+}
