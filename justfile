@@ -4,8 +4,6 @@ set export
 default:
 	@just --list
 
-PROJECT_SPEC := "AppDetective/project.yml"
-PROJECT_DIR := "AppDetective"
 PROJECT := "AppDetective/AppDetective.xcodeproj"
 SCHEME := "AppDetective"
 CLI_SCHEME := "appdetective-cli"
@@ -17,28 +15,20 @@ DIST_DIR := "build/dist"
 # CI runners launch the unsigned UI test runner; a local Mac kills it, so local tests sign with the development team.
 TEST_SIGNING := if env("CI", "") == "true" { "CODE_SIGNING_ALLOWED=NO" } else { "-allowProvisioningUpdates" }
 
-# Generate the Xcode project from XcodeGen spec.
-generate:
-	set -o pipefail && xcodegen generate --spec {{PROJECT_SPEC}} --project {{PROJECT_DIR}}
-
 # Build the project (Debug) using xcbeautify
 build:
-	just generate
 	set -o pipefail && xcodebuild -project {{PROJECT}} -scheme {{SCHEME}} build CODE_SIGNING_ALLOWED=NO | xcbeautify
 
 # Run tests using xcbeautify
 test:
-	just generate
 	set -o pipefail && xcodebuild -project {{PROJECT}} -scheme {{SCHEME}} test {{TEST_SIGNING}} | xcbeautify
 
 # Clean build artifacts
 clean:
-	just generate
 	set -o pipefail && xcodebuild -project {{PROJECT}} -scheme {{SCHEME}} clean CODE_SIGNING_ALLOWED=NO | xcbeautify
 
 # Build the CLI (`appdetective`) into build/DerivedData.
 build-cli:
-	just generate
 	set -o pipefail && xcodebuild \
 	  -project {{PROJECT}} \
 	  -scheme {{CLI_SCHEME}} \
@@ -58,7 +48,6 @@ detect app_path:
 run:
 	#!/usr/bin/env bash
 	set -euxo pipefail
-	just generate
 	rm -rf {{RUN_DERIVED_DATA}}
 	xcodebuild \
 	  -project {{PROJECT}} \
@@ -72,7 +61,6 @@ run:
 archive version:
 	#!/usr/bin/env bash
 	set -euxo pipefail
-	just generate
 	mkdir -p {{ARCHIVE_DIR}}
 	xcodebuild \
 	  -project {{PROJECT}} \
@@ -156,16 +144,17 @@ update-appcast version:
 		echo "Zip file not found at $zip_path" >&2
 		exit 1
 	fi
-	build_number=$(grep 'CURRENT_PROJECT_VERSION' {{PROJECT_SPEC}} | head -1 | awk '{print $2}')
-	# The app target's, which comes first in the spec.
-	minimum_system_version=$(grep 'deploymentTarget' {{PROJECT_SPEC}} | head -1 | tr -d '"' | awk '{print $2}')
+	info=$(unzip -p "$zip_path" "{{APP_BUNDLE}}/Contents/Info.plist" | plutil -convert json -o - -)
+	build_number=$(jq -er '.CFBundleVersion' <<< "$info")
+	minimum_system_version=$(jq -er '.LSMinimumSystemVersion' <<< "$info")
+	jq -e --arg version "{{version}}" '.CFBundleShortVersionString == $version' <<< "$info" >/dev/null
 	sparkle_bin="${SPARKLE_SIGN_UPDATE:-}"
 	if [ -z "$sparkle_bin" ]; then
 		# Newest first, so a stale Sparkle from another project's DerivedData isn't picked.
 		sparkle_bin=$(ls -t ~/Library/Developer/Xcode/DerivedData/*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update 2>/dev/null | head -1)
 	fi
 	if [ -z "$sparkle_bin" ] || [ ! -x "$sparkle_bin" ]; then
-		echo "Could not locate Sparkle sign_update. Set SPARKLE_SIGN_UPDATE or run 'just generate && just build' first." >&2
+		echo "Could not locate Sparkle sign_update. Set SPARKLE_SIGN_UPDATE or run 'just build' first." >&2
 		exit 1
 	fi
 	sign_output=$("$sparkle_bin" "$zip_path" 2>&1) || {
@@ -184,7 +173,6 @@ update-appcast version:
 release-dry-run version:
 	#!/usr/bin/env bash
 	set -euxo pipefail
-	just generate
 	rm -rf {{RUN_DERIVED_DATA}}
 	xcodebuild \
 	  -project {{PROJECT}} \
@@ -206,11 +194,12 @@ release-dry-run version:
 	shasum -a 256 "$zip_path" | tee "$zip_path.sha256"
 	echo "Dry-run artifact: $zip_path"
 
-# Check that project.yml carries the version and its release notes exist.
+# Check the effective Release version and its release notes.
 check-release version:
 	#!/usr/bin/env bash
 	set -euo pipefail
-	grep -q "MARKETING_VERSION: {{version}}$" {{PROJECT_SPEC}} || { echo "Set MARKETING_VERSION to {{version}} in {{PROJECT_SPEC}} first" >&2; exit 1; }
+	version=$(xcodebuild -project {{PROJECT}} -target {{SCHEME}} -configuration Release -showBuildSettings -json | jq -er '.[0].buildSettings.MARKETING_VERSION')
+	[[ "$version" == "{{version}}" ]] || { echo "Expected {{version}}, but the app target specifies $version" >&2; exit 1; }
 	[ -f "releases/{{version}}.md" ] || { echo "Write releases/{{version}}.md first" >&2; exit 1; }
 
 # Convenience recipe to run the full release pipeline.
