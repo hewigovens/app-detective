@@ -6,10 +6,10 @@
         <description>App Detective updates</description>
         <language>en</language>
         <item>
-            <title>Version 1.6.1</title>
-            <sparkle:version>13</sparkle:version>
-            <sparkle:shortVersionString>1.6.1</sparkle:shortVersionString>
-            <pubDate>Thu, 29 Oct 2026 11:12:31 +0000</pubDate>
+            <title>Version 1.6.2</title>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>1.6.2</sparkle:shortVersionString>
+            <pubDate>Mon, 30 Nov 2026 02:56:46 +0000</pubDate>
             <sparkle:minimumSystemVersion>14.6</sparkle:minimumSystemVersion>
             <description><![CDATA[
 <!DOCTYPE html>
@@ -18,7 +18,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>App Detective 1.6.1 — Release notes</title>
+  <title>App Detective 1.6.2 — Release notes</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -74,20 +74,10 @@
   <div class="release">
     <header>
       <h1>What’s new</h1>
-      <div class="metadata"><span class="version">v1.6.1</span><time datetime="2026-10-29">October 29, 2026</time></div>
+      <div class="metadata"><span class="version">v1.6.2</span><time datetime="2026-11-30">November 30, 2026</time></div>
     </header>
     <main>
-<ul>
-<li>The inspector shows who signed an app, such as <strong>Developer ID Application: Company Name (TEAMID)</strong>, the certificate <code>codesign</code> lists first as its Authority. The command-line tool prints it as <strong>Signed By</strong> (<code>signer</code> in <code>--json</code>), and exported JSON and CSV include it.
-</li>
-<li>Calmer colors: app tags are neutral capsules with a colored dot, sidebar icons are gray, and only the active filters are highlighted instead of every section's <strong>All</strong> row.
-</li>
-<li>Evidence lists an item once per trait when several rules match it, such as Rust's two code strings in one binary, with every matched rule in its tooltip.
-</li>
-<li>The update prompt shows these release notes instead of linking to the GitHub release page.
-</li>
-<li>Cached results are re-detected on first launch.
-</li></ul>
+<p>Updated the built-in updater to Sparkle 2.10.1, which includes security fixes for installing app updates.</p>
     </main>
     <footer><a href="https://github.com/hewigovens/app-detective/releases">All releases</a></footer>
   </div>
@@ -95,9 +85,9 @@
 </html>
 
             ]]></description>
-            <enclosure url="https://github.com/hewigovens/app-detective/releases/download/1.6.1/AppDetective-1.6.1.zip"
-                       sparkle:edSignature="gLCgZXoB+SqL5D0NSyCvV0WqVoF2ayoyltG/PhAzq3proAito+CAFk9QJcvnHqz/S1HADMhlAQKUFL2G2Xw0AQ=="
-                       length="3616584"
+            <enclosure url="https://github.com/hewigovens/app-detective/releases/download/1.6.2/AppDetective-1.6.2.zip"
+                       sparkle:edSignature="ppE6hNA5mFqV6TlPXCsEnxzWXck0FIlj+NiI7Xmp9ThWmzsEfMPPbhjXA/xm+kHfrpObR13NqlClmhWqgsJkDw=="
+                       length="3598208"
                        type="application/octet-stream"/>
         </item>
     </channel>
